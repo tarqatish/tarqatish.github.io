@@ -533,7 +533,7 @@ function staffForm(n){const x=n?(S.staff||[]).find(s=>s.name===n):null;if(n&&!x)
  <label>Ismi *<input name="name" required maxlength="40" value="${esc(x?.name||'')}" ${x?'readonly':''}>${x?'<span class="note">Hujjatlari shu nomga yozilgani uchun o\'zgarmaydi</span>':''}</label>
  <label>Telefon raqami *<input name="phone" inputmode="tel" required maxlength="30" value="${esc(x?.phone||'')}" placeholder="+998 90 123 45 67"></label>
  <label>Login *<input name="login" required minlength="3" maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(x?.login||'')}" placeholder="Masalan: ali"><span class="note">Lotin harflari, raqam, nuqta, chiziqcha</span></label>
- <label>Parol ${x?'':'*'}<input name="pass" ${x?'':'required'} minlength="8" autocapitalize="none" autocorrect="off" spellcheck="false"><span class="note">${x?'Bo\'sh qolsa eski parol qoladi. ':''}Kamida 8 belgi. Agentga aytish uchun yozib oling — keyin ko'rinmaydi</span></label></div><div id="sErr"></div>
+ <label>Parol ${x?'':'*'}<input name="pass" ${x?'':'required'} minlength="4" autocapitalize="none" autocorrect="off" spellcheck="false"><span class="note">${x?'Bo\'sh qolsa eski parol qoladi. ':''}Kamida 4 belgi. Agentga aytish uchun yozib oling — keyin ko'rinmaydi</span></label></div><div id="sErr"></div>
  <div class="foot">${x?'<button type="button" class="b x" data-x="del">O\'chirish</button>':''}<span class="sp"></span><button type="button" class="b" data-x="c">Bekor</button><button class="b p">Saqlash</button></div></form>`);
  const f=$('#f'),sv=f.querySelector('.b.p');f.querySelector('[data-x=c]').onclick=closeD;f.querySelector('[data-x=del]')?.addEventListener('click',()=>A.staffDel(n));
  f.onsubmit=async e=>{e.preventDefault();const d=fd(f);sv.disabled=true;
@@ -830,7 +830,7 @@ async function reload(n){n=typeof n==='number'?n:0;if(!CF.api||(!CF.pw&&!TG)){vi
  try{const j=await call('all');if(CF.pw!==who)return;if(s0!==sentN&&n<3)return reload(n+1);
   netErr=false;cacheT=Date.now();try{localStorage.setItem(CK,JSON.stringify({t:cacheT,d:j.data||{}}))}catch{ls.set(CK,'')}
   const first=!ready;load(j.data||{});ready=true;updSt();show(first)}
- catch(e){if(e.code==='auth')authFail();else if(!ready)view0('Ulanib bo\'lmadi: '+e.message);else if(e.net){netErr=true;updSt()}else setSt('warn','Ulanmadi: '+e.message)}}
+ catch(e){if(e.code==='auth')authFail();else if(!ready)view0(e.code==='lock'?e.message:'Ulanib bo\'lmadi: '+e.message);else if(e.net){netErr=true;updSt()}else setSt('warn','Ulanmadi: '+e.message)}}
 /* oxirgi holat qurilmadan darhol ochiladi (internetsiz ham), keyin serverdan yangilanadi */
 if(CF.pw||TG){try{const c=JSON.parse(localStorage.getItem(CK)||'null');if(c&&c.d){cacheT=c.t;load(c.d);ready=true;setSt('','Yangilanmoqda…');show(true)}}catch{}}
 if(TG){try{TG.ready();TG.expand()}catch{}}
