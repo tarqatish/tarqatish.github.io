@@ -885,8 +885,8 @@ function repeatO(id){const o=byId('orders',id);if(!o||!canW())return;const gone=
 
 function nakHTML(o){const c=S.cfg||{},s=byId('shops',o.shop)||{},isR=o.kind==='ret',dm=debts(),after=dm[o.shop]||0,before=after-(eff(o)?sg(o)*oSum(o):0);
  const gross=(o.items||[]).reduce((a,i)=>a+num(i.q)*num(i.pr),0);
- return `<div class="nak"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b style="font-size:17px">${esc(c.firm||'Firma nomi (Sozlamada kiriting)')}</b><div>${esc(c.addr||'')}</div><div>${esc(c.phone||'')}</div></div>
- <div style="text-align:right"><b style="font-size:20px">${isR?'QAYTARISH DALOLATNOMASI Q-':'YUK XATI № '}${esc(o.no)}</b><div>${ds(o.date)}</div></div></div>
+ return `<div class="nak"><div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
+ <div><b style="font-size:20px">${isR?'QAYTARISH DALOLATNOMASI Q-':'YUK XATI № '}${esc(o.no)}</b><div>${ds(o.date)}</div></div>${c.phone?`<div>Tel. ${esc(c.phone)}</div>`:''}</div>
  <p style="margin:16px 0 10px"><b>${isR?'Qaytaruvchi':'Qabul qiluvchi'}:</b> ${esc(s.name||'')}${s.addr?', '+esc(s.addr):''}${s.phone?', tel. '+esc(s.phone):''}</p>
  <table><thead><tr><th>№</th><th>Tovar nomi</th><th>Birlik</th><th class="n">Miqdor</th><th class="n">Narx</th><th class="n">Summa</th></tr></thead><tbody>
  ${(o.items||[]).map((i,k)=>`<tr><td>${k+1}</td><td>${esc(pName(i.p))}</td><td>${esc(iU(i))}</td><td class="n">${fq(i.q)}</td><td class="n">${fm(i.pr)}</td><td class="n">${fm(num(i.q)*num(i.pr))}</td></tr>`).join('')}</tbody>
