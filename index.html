@@ -187,6 +187,8 @@ const inR=(d,f,t)=>(!f||d>=f)&&(!t||d<=t);
 const docNo=o=>(o.kind==='ret'?'Q-':'№ ')+(o.no||'');
 function stockMap(skip){const m={};for(const mv of S.moves)for(const i of mv.items||[])m[i.p]=(m[i.p]||0)+bq(i);
  for(const o of S.orders){if(o.id===skip||o.status==='bekor')continue; /* «Yangi» buyurtma ham ombordan ayiriladi, qarzga esa faqat yuklanganda yoziladi */for(const i of o.items||[])m[i.p]=(m[i.p]||0)-sg(o)*bq(i)}return m}
+/* bron: «Yangi» buyurtmalardagi, hali yuklanmagan tovar */
+function bronMap(){const m={};for(const o of S.orders)if(o.kind!=='ret'&&o.status!=='bekor'&&!eff(o))for(const i of o.items||[])m[i.p]=(m[i.p]||0)+bq(i);return m}
 function debts(){const m={};for(const s of S.shops)m[s.id]=num(s.open);
  for(const o of S.orders)if(eff(o))m[o.shop]=(m[o.shop]||0)+sg(o)*oSum(o);
  for(const p of S.payments)m[p.shop]=(m[p.shop]||0)-num(p.sum);return m}
@@ -478,9 +480,9 @@ function agOrder(id,kind,pre){const o=id?byId('orders',id):null;if(id&&!o)return
   if(p)return qty(p.dataset.p);if(c){st.cat=c.dataset.c;for(const b of c.parentElement.children)b.classList.toggle('on',b===c);list();$('#zl').scrollTop=0;return}if(!z)return;
   const k=z.dataset.z;if(k==='back')dlg.zBack();else if(k==='next')s2();else if(k==='save')save(z);else if(k==='find'){const q=$('#zq');q.hidden=!q.hidden;if(q.hidden){st.q='';q.firstElementChild.value='';list()}else q.firstElementChild.focus()}}}
 
-V.ombor=()=>{const sm=stockMap(),q=F.q.toLowerCase();
+V.ombor=()=>{const sm=stockMap(),bm=bronMap(),q=F.q.toLowerCase();
  const tabs=`<div class="tabs"><button data-a="otab" data-id="q" class="${F.otab==='q'?'on':''}">Qoldiq</button><button data-a="otab" data-id="m" class="${F.otab==='m'?'on':''}">Kirim va tuzatishlar</button><button data-a="otab" data-id="y" class="${F.otab==='y'?'on':''}">Yetkazuvchilar</button></div>`;
- const head=`<div class="head"><div><h1>Ombor</h1><p class="lead">${S.products.length} ta tovar · qoldiq kirim va buyurtmalardan avtomatik hisoblanadi, «Yangi» buyurtmalar ham ayirilgan</p></div>
+ const head=`<div class="head"><div><h1>Ombor</h1><p class="lead">${S.products.length} ta tovar · qoldiq sotish mumkin bo'lgan son, «Yangi» buyurtmalardagi tovar bronda turadi</p></div>
  <div class="acts"><button class="b p" data-a="move" data-id="in">+ Kirim</button><button class="b" data-a="prod">+ Tovar</button><button class="b" data-a="bulk">Ro'yxatdan qo'shish</button><button class="b" data-a="move" data-id="adj">Tuzatish</button><button class="b" data-a="csvStock">CSV</button></div></div>`;
  if(F.otab==='y'){const all=Object.values(supMap()),ys=all.filter(x=>!q||x.k.includes(q)||(x.phone||'').includes(q)).sort((a,b)=>b.debt-a.debt||a.name.localeCompare(b.name)),z=k=>ys.reduce((a,x)=>a+x[k],0),nos=S.moves.filter(m=>m.type==='in'&&!supKey(m.sup));
   return `<div class="head"><div><h1>Yetkazuvchilarga qarz ${fm(all.reduce((a,x)=>a+Math.max(0,x.debt),0))} so'm</h1><p class="lead">Qarz = boshlang'ich qarz + kirimlar − to'lovlar</p></div>
@@ -496,7 +498,7 @@ V.ombor=()=>{const sm=stockMap(),q=F.q.toLowerCase();
   <td><div class="row-a"><button class="b s" data-a="move" data-id="${m.type}:${esc(m.id)}">Ochish</button></div></td></tr>`).join('')}</tbody></table></div>`:emptyB('Kirim yo\'q','«+ Kirim» bilan yetkazuvchidan kelgan tovarni kiriting.'))}
  const ps=sortP().filter(p=>!q||(p.name||'').toLowerCase().includes(q)||(p.cat||'').toLowerCase().includes(q)||(p.code||'').toLowerCase().includes(q));
  let tv=0;const rows=ps.map(p=>{const s=sm[p.id]||0,v=Math.max(0,s)*num(p.cost);tv+=v;const lo=num(p.min)>0&&s<=num(p.min);
-  return `<tr><td><div class="pn">${thumb(p)}<span><b>${esc(p.name)}</b>${p.code?` <span class="m">${esc(p.code)}</span>`:''}${pkTxt(p)?`<div class="m">${pkTxt(p)}</div>`:''}${pMiss(p).length?`<div><span class="tag" title="Kiritilmagan: ${esc(pMiss(p).join(', '))}" style="border-color:var(--ac);color:var(--ac)">to'ldirilmagan</span></div>`:''}</span></div></td><td>${esc(p.cat||'')}</td><td class="n ${lo||s<0?'red':''}">${esc(stTxt(p,s))}</td><td class="n">${fm(p.cost)}</td><td class="n">${fm(p.price)}${pkd(p)?`<div class="m" style="font-size:12px">${sells(p).filter(u=>u!=='karobka').map(u=>u+' '+fm(uPrice(p,u))).join(' · ')}</div>`:''}</td><td class="n">${num(p.cost)?Math.round((num(p.price)/num(p.cost)-1)*100)+'%':'—'}</td><td class="n">${fm(v)}</td>
+  return `<tr><td><div class="pn">${thumb(p)}<span><b>${esc(p.name)}</b>${p.code?` <span class="m">${esc(p.code)}</span>`:''}${pkTxt(p)?`<div class="m">${pkTxt(p)}</div>`:''}${pMiss(p).length?`<div><span class="tag" title="Kiritilmagan: ${esc(pMiss(p).join(', '))}" style="border-color:var(--ac);color:var(--ac)">to'ldirilmagan</span></div>`:''}</span></div></td><td>${esc(p.cat||'')}</td><td class="n ${lo||s<0?'red':''}">${esc(stTxt(p,s))}${bm[p.id]?`<div class="m">Bronda: <b>${esc(stTxt(p,bm[p.id]))}</b><br>Skladda jami: ${esc(stTxt(p,s+bm[p.id]))}</div>`:''}</td><td class="n">${fm(p.cost)}</td><td class="n">${fm(p.price)}${pkd(p)?`<div class="m" style="font-size:12px">${sells(p).filter(u=>u!=='karobka').map(u=>u+' '+fm(uPrice(p,u))).join(' · ')}</div>`:''}</td><td class="n">${num(p.cost)?Math.round((num(p.price)/num(p.cost)-1)*100)+'%':'—'}</td><td class="n">${fm(v)}</td>
   <td><div class="row-a"><button class="b s" data-a="prod" data-id="${esc(p.id)}">Tahrir</button></div></td></tr>`}).join('');
  return head+tabs+`<div class="flt"><label class="grow">Qidirish<input id="q-om" data-f="q" value="${esc(F.q)}" placeholder="Tovar nomi, kategoriya yoki kod"></label></div>`+
  (S.products.length?`<div class="tw"><table class="stack"><thead><tr><th>Tovar</th><th>Kategoriya</th><th class="n">Qoldiq</th><th class="n">Kirim narxi</th><th class="n">Sotish narxi</th><th class="n">Ustama</th><th class="n">Qiymat</th><th></th></tr></thead><tbody>${rows}</tbody>
@@ -506,7 +508,7 @@ V.buyurtmalar=()=>{const q=F.q.toLowerCase();
  const os=S.orders.filter(o=>(F.st==='all'||(F.st==='ret'?o.kind==='ret':o.kind!=='ret'&&o.status===F.st))&&inR(o.date||'',F.from,F.to)&&(!q||sName(o.shop).toLowerCase().includes(q)||String(o.no)===q))
   .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.no||0)-(a.no||0));
  const tot=os.filter(eff).reduce((a,o)=>a+sg(o)*oSum(o),0);
- return `<div class="head"><div><h1>Buyurtmalar</h1><p class="lead">Buyurtma yozilishi bilan tovar ombordan ayiriladi, «Yuklandi» bo'lganda do'kon qarziga yoziladi</p></div>
+ return `<div class="head"><div><h1>Buyurtmalar</h1><p class="lead">«Yangi» buyurtmadagi tovar bronda turadi, qarz faqat «Yuklandi» bo'lganda yoziladi</p></div>
  <div class="acts"><button class="b p" data-a="order">+ Buyurtma</button><button class="b" data-a="ret">+ Qaytarish</button>${isA()?'<button class="b" data-a="zagruz">Zagruz</button>':''}<button class="b" data-a="csvOrders">CSV</button></div></div>
  <div class="flt"><label class="grow">Qidirish<input id="q-bu" data-f="q" value="${esc(F.q)}" placeholder="Do'kon nomi yoki raqam"></label>
  <label>Holat<select id="f-st" data-f="st">${[['all','Hammasi'],['yangi','Yangi'],['yuklandi','Yuklandi'],['yetkazildi','Yetkazildi'],['bekor','Bekor'],['ret','Qaytarishlar']].map(([k,v])=>`<option value="${k}" ${F.st===k?'selected':''}>${v}</option>`).join('')}</select></label>
